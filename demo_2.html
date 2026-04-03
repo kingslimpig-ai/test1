@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Demo Test Tool</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f0f4f8;
+    color: #2d3748;
+    min-height: 100vh;
+    padding: 32px 16px;
+  }
+
+  .page-wrapper {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  .notice-bar {
+    background: #ebf8ff;
+    border: 1px solid #bee3f8;
+    border-left: 4px solid #3182ce;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #2b6cb0;
+    margin-bottom: 28px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a365d;
+    margin-bottom: 8px;
+  }
+  .header p {
+    font-size: 15px;
+    color: #718096;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .card.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #a0aec0;
+    margin-bottom: 16px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  .btn-primary { background: #3182ce; color: white; }
+  .btn-primary:hover { background: #2b6cb0; box-shadow: 0 4px 12px rgba(49,130,206,0.4); }
+
+  .btn-green { background: #38a169; color: white; }
+  .btn-green:hover { background: #2f855a; box-shadow: 0 4px 12px rgba(56,161,105,0.4); }
+
+  .btn-orange { background: #dd6b20; color: white; }
+  .btn-orange:hover { background: #c05621; box-shadow: 0 4px 12px rgba(221,107,32,0.4); }
+
+  .btn-gray { background: #718096; color: white; }
+  .btn-gray:hover { background: #4a5568; }
+
+  .btn-sm { padding: 7px 14px; font-size: 13px; }
+
+  /* Random Numbers */
+  .numbers-display {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    min-height: 52px;
+    align-items: center;
+  }
+  .number-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3182ce, #63b3ed);
+    color: white;
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(49,130,206,0.3);
+    animation: popIn 0.3s ease;
+  }
+  @keyframes popIn {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .numbers-placeholder {
+    font-size: 13px;
+    color: #a0aec0;
+    font-style: italic;
+  }
+
+  /* Counter */
+  .counter-display {
+    font-size: 52px;
+    font-weight: 800;
+    color: #2d3748;
+    text-align: center;
+    margin: 16px 0;
+    line-height: 1;
+  }
+  .counter-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+  .counter-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .counter-btn:hover { transform: scale(1.1); }
+  .counter-btn.minus { background: #fed7d7; color: #c53030; }
+  .counter-btn.plus { background: #c6f6d5; color: #276749; }
+  .counter-btn.reset { background: #e2e8f0; color: #4a5568; font-size: 13px; width: auto; border-radius: 8px; padding: 0 14px; }
+
+  /* Text Input */
+  .input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .text-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #2d3748;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .text-input:focus { border-color: #3182ce; box-shadow: 0 0 0 3px rgba(49,130,206,0.15); }
+  .submitted-text {
+    background: #f7fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #4a5568;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+  }
+  .submitted-text.has-content { color: #2d3748; font-weight: 500; }
+  .submitted-text.empty { color: #a0aec0; font-style: italic; }
+
+  /* File Upload */
+  .file-zone {
+    border: 2px dashed #cbd5e0;
+    border-radius: 10px;
+    padding: 28px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+  .file-zone:hover { border-color: #3182ce; background: #ebf8ff; }
+  .file-zone.dragover { border-color: #3182ce; background: #ebf8ff; }
+  .file-icon { font-size: 32px; margin-bottom: 8px; }
+  .file-text { font-size: 14px; color: #718096; }
+  .file-sub { font-size: 12px; color: #a0aec0; margin-top: 4px; }
+  .file-name { font-size: 13px; color: #3182ce; font-weight: 600; margin-top: 8px; }
+
+  /* Progress Bar */
+  .progress-track {
+    height: 20px;
+    background: #edf2f7;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 16px 0 8px;
+    position: relative;
+  }
+  .progress-fill-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3182ce, #63b3ed);
+    border-radius: 10px;
+    transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+  }
+  .progress-fill-bar.striped {
+    background-image: linear-gradient(
+      45deg,
+      rgba(255,255,255,0.15) 25%,
+      transparent 25%,
+      transparent 50%,
+      rgba(255,255,255,0.15) 50%,
+      rgba(255,255,255,0.15) 75%,
+      transparent 75%
+    );
+    background-size: 20px 20px;
+    animation: stripes 1s linear infinite;
+  }
+  @keyframes stripes {
+    0% { background-position: 0 0; }
+    100% { background-position: 20px 0; }
+  }
+  .progress-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #718096;
+    margin-bottom: 4px;
+  }
+  .progress-pct {
+    font-size: 22px;
+    font-weight: 700;
+    color: #3182ce;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.active { display: flex; }
+  .modal-box {
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    width: 420px;
+    max-width: 90vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-box h3 { font-size: 20px; font-weight: 700; color: #1a365d; margin-bottom: 10px; }
+  .modal-box p { font-size: 14px; color: #718096; margin-bottom: 24px; line-height: 1.6; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: #2d3748;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 2000;
+    max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* Status indicators */
+  .status-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .status-chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .chip-green { background: #c6f6d5; color: #276749; }
+  .chip-blue { background: #bee3f8; color: #2b6cb0; }
+  .chip-orange { background: #feebc8; color: #c05621; }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    .card.full-width { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrapper">
+
+  <div class="notice-bar">
+    ℹ️ <strong>Technical Test Page</strong> — This is a technical test page to verify interactive functionality in different hosting environments. No business logic or real data is involved.
+  </div>
+
+  <div class="header">
+    <h1>🧪 Interactive Demo Test Tool</h1>
+    <p>Testing GitHub Pages + SharePoint iframe compatibility</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- Random Numbers -->
+    <div class="card">
+      <div class="card-title">Test 1 · Random Number Generator</div>
+      <button class="btn btn-primary" id="btnRandom">🎲 Generate Random Numbers</button>
+      <div class="numbers-display" id="numbersDisplay">
+        <span class="numbers-placeholder">Click the button to generate numbers...</span>
+      </div>
+    </div>
+
+    <!-- Counter -->
+    <div class="card">
+      <div class="card-title">Test 2 · Interactive Counter</div>
+      <div class="counter-display" id="counterDisplay">0</div>
+      <div class="counter-btns">
+        <button class="counter-btn minus" id="btnMinus">−</button>
+        <button class="counter-btn reset" id="btnReset">Reset</button>
+        <button class="counter-btn plus" id="btnPlus">+</button>
+      </div>
+    </div>
+
+    <!-- Text Input -->
+    <div class="card">
+      <div class="card-title">Test 3 · Text Input & Submit</div>
+      <div class="input-row">
+        <input type="text" class="text-input" id="textInput" placeholder="Type something here..." />
+        <button class="btn btn-green btn-sm" id="btnSubmit">Submit</button>
+      </div>
+      <div class="submitted-text empty" id="submittedOutput">Nothing submitted yet...</div>
+      <div class="status-row" id="inputStatus"></div>
+    </div>
+
+    <!-- File Upload -->
+    <div class="card">
+      <div class="card-title">Test 4 · File Upload Dialog</div>
+      <div class="file-zone" id="fileZone">
+        <div class="file-icon">📂</div>
+        <div class="file-text">Click to open file dialog</div>
+        <div class="file-sub">or drag & drop a file here</div>
+        <div class="file-name" id="fileNameDisplay"></div>
+      </div>
+      <input type="file" id="fileInput" style="display:none" />
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="card">
+      <div class="card-title">Test 5 · Animated Progress Bar</div>
+      <div class="progress-label-row">
+        <span>Progress</span>
+        <span id="progressLabel">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-pct" id="progressPct">0%</div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button class="btn btn-orange btn-sm" id="btnAnimate">▶ Start Animation</button>
+        <button class="btn btn-gray btn-sm" id="btnReset2">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- Modal + Toast -->
+    <div class="card">
+      <div class="card-title">Test 6 · Modal Dialog & Toast</div>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px;">
+        <button class="btn btn-primary" id="btnModal">🪟 Open Modal Dialog</button>
+        <button class="btn btn-green" id="btnToast">🔔 Show Toast Notification</button>
+      </div>
+      <div class="status-row" style="margin-top:16px;">
+        <span class="status-chip chip-blue" id="modalStatus">Modal: not opened</span>
+        <span class="status-chip chip-green" id="toastStatus">Toast: not shown</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Test Summary -->
+  <div class="card full-width" style="margin-top:20px;">
+    <div class="card-title">Test Summary</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;" id="summaryGrid">
+      <div style="background:#f7fafc;border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:#a0aec0;" id="sumClicks">0</div>
+        <div style="font-size:12px;color:#a0aec0;margin-top:4px;">Total Button Clicks</div>
+      </div>
+      <div style="background:#f7fafc;border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:#a0aec0;" id="sumSubmits">0</div>
+        <div style="font-size:12px;color:#a0aec0;margin-top:4px;">Text Submissions</div>
+      </div>
+      <div style="background:#f7fafc;border-radius:8px;padding:14px;text-align:center;">
+        <div style="font-size:22px;font-weight:700;color:#a0aec0;" id="sumFiles">0</div>
+        <div style="font-size:12px;color:#a0aec0;margin-top:4px;">Files Selected</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3>✅ Modal is Working!</h3>
+    <p>This modal dialog opened successfully. This confirms that JavaScript interactions, DOM manipulation, and overlay rendering are all functioning correctly in this environment.</p>
+    <div style="background:#f7fafc;border-radius:8px;padding:12px;margin-bottom:20px;font-size:13px;color:#4a5568;">
+      🕐 Opened at: <strong id="modalTime"></strong>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-gray btn-sm" id="btnModalClose">Close</button>
+      <button class="btn btn-primary btn-sm" id="btnModalConfirm">Confirm ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span>🔔</span>
+  <span id="toastMsg">Toast notification is working!</span>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+
+    var clickCount = 0;
+    var submitCount = 0;
+    var fileCount = 0;
+    var counterVal = 0;
+    var progressRunning = false;
+
+    function trackClick() {
+      clickCount++;
+      document.getElementById('sumClicks').textContent = clickCount;
+      document.getElementById('sumClicks').style.color = '#3182ce';
+    }
+
+    // --- Test 1: Random Numbers ---
+    document.getElementById('btnRandom').addEventListener('click', function () {
+      trackClick();
+      var display = document.getElementById('numbersDisplay');
+      display.innerHTML = '';
+      for (var i = 0; i < 5; i++) {
+        var num = Math.floor(Math.random() * 100) + 1;
+        var badge = document.createElement('div');
+        badge.className = 'number-badge';
+        badge.textContent = num;
+        badge.style.animationDelay = (i * 0.08) + 's';
+        display.appendChild(badge);
+      }
+    });
+
+    // --- Test 2: Counter ---
+    function updateCounter() {
+      var el = document.getElementById('counterDisplay');
+      el.textContent = counterVal;
+      el.style.color = counterVal > 0 ? '#276749' : counterVal < 0 ? '#c53030' : '#2d3748';
+    }
+
+    document.getElementById('btnPlus').addEventListener('click', function () {
+      trackClick();
+      counterVal++;
+      updateCounter();
+    });
+
+    document.getElementById('btnMinus').addEventListener('click', function () {
+      trackClick();
+      counterVal--;
+      updateCounter();
+    });
+
+    document.getElementById('btnReset').addEventListener('click', function () {
+      trackClick();
+      counterVal = 0;
+      updateCounter();
+    });
+
+    // --- Test 3: Text Input ---
+    document.getElementById('btnSubmit').addEventListener('click', function () {
+      trackClick();
+      var val = document.getElementById('textInput').value.trim();
+      var output = document.getElementById('submittedOutput');
+      var status = document.getElementById('inputStatus');
+      if (val) {
+        output.textContent = '✏️ "' + val + '"';
+        output.className = 'submitted-text has-content';
+        submitCount++;
+        document.getElementById('sumSubmits').textContent = submitCount;
+        document.getElementById('sumSubmits').style.color = '#38a169';
+        status.innerHTML = '<span class="status-chip chip-green">✓ Submitted</span><span class="status-chip chip-blue">' + val.length + ' characters</span>';
+        document.getElementById('textInput').value = '';
+        showToast('Text submitted: "' + val.substring(0, 30) + (val.length > 30 ? '...' : '') + '"');
+      } else {
+        output.textContent = '⚠️ Please enter some text first.';
+        output.className = 'submitted-text';
+        output.style.color = '#dd6b20';
+        status.innerHTML = '<span class="status-chip chip-orange">⚠ Empty input</span>';
+      }
+    });
+
+    document.getElementById('textInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        document.getElementById('btnSubmit').click();
+      }
+    });
+
+    // --- Test 4: File Upload ---
+    var fileZone = document.getElementById('fileZone');
+    var fileInput = document.getElementById('fileInput');
+
+    fileZone.addEventListener('click', function () {
+      trackClick();
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', function () {
+      if (fileInput.files && fileInput.files[0]) {
+        var name = fileInput.files[0].name;
+        var size = (fileInput.files[0].size / 1024).toFixed(1);
+        document.getElementById('fileNameDisplay').textContent = '📎 ' + name + ' (' + size + ' KB)';
+        fileCount++;
+        document.getElementById('sumFiles').textContent = fileCount;
+        document.getElementById('sumFiles').style.color = '#dd6b20';
+        showToast('File selected: ' + name);
+      }
+    });
+
+    fileZone.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      fileZone.classList.add('dragover');
+    });
+
+    fileZone.addEventListener('dragleave', function () {
+      fileZone.classList.remove('dragover');
+    });
+
+    fileZone.addEventListener('drop', function (e) {
+      e.preventDefault();
+      fileZone.classList.remove('dragover');
+      var file = e.dataTransfer.files[0];
+      if (file) {
+        document.getElementById('fileNameDisplay').textContent = '📎 ' + file.name;
+        fileCount++;
+        document.getElementById('sumFiles').textContent = fileCount;
+        document.getElementById('sumFiles').style.color = '#dd6b20';
+        showToast('File dropped: ' + file.name);
+      }
+    });
+
+    // --- Test 5: Progress Bar ---
+    document.getElementById('btnAnimate').addEventListener('click', function () {
+      trackClick();
+      if (progressRunning) return;
+      progressRunning = true;
+      var bar = document.getElementById('progressBar');
+      var pct = document.getElementById('progressPct');
+      var lbl = document.getElementById('progressLabel');
+      bar.style.width = '0%';
+      bar.classList.add('striped');
+      var target = Math.floor(Math.random() * 40) + 60;
+      setTimeout(function () {
+        bar.style.width = target + '%';
+        var interval = setInterval(function () {
+          var current = parseInt(bar.style.width);
+          if (current >= target) {
+            clearInterval(interval);
+            bar.classList.remove('striped');
+            progressRunning = false;
+            showToast('Animation complete: ' + target + '%');
+          } else {
+            pct.textContent = current + '%';
+            lbl.textContent = current + '%';
+          }
+        }, 50);
+        pct.textContent = target + '%';
+        lbl.textContent = target + '%';
+      }, 100);
+    });
+
+    document.getElementById('btnReset2').addEventListener('click', function () {
+      trackClick();
+      var bar = document.getElementById('progressBar');
+      bar.style.width = '0%';
+      bar.classList.remove('striped');
+      document.getElementById('progressPct').textContent = '0%';
+      document.getElementById('progressLabel').textContent = '0%';
+      progressRunning = false;
+    });
+
+    // --- Test 6: Modal ---
+    document.getElementById('btnModal').addEventListener('click', function () {
+      trackClick();
+      var now = new Date();
+      document.getElementById('modalTime').textContent = now.toLocaleTimeString();
+      document.getElementById('modalOverlay').classList.add('active');
+      document.getElementById('modalStatus').textContent = 'Modal: opened ✓';
+      document.getElementById('modalStatus').style.background = '#c6f6d5';
+      document.getElementById('modalStatus').style.color = '#276749';
+    });
+
+    document.getElementById('btnModalClose').addEventListener('click', function () {
+      document.getElementById('modalOverlay').classList.remove('active');
+    });
+
+    document.getElementById('btnModalConfirm').addEventListener('click', function () {
+      document.getElementById('modalOverlay').classList.remove('active');
+      showToast('Modal confirmed successfully!');
+    });
+
+    document.getElementById('modalOverlay').addEventListener('click', function (e) {
+      if (e.target === this) {
+        this.classList.remove('active');
+      }
+    });
+
+    // --- Test 6: Toast ---
+    document.getElementById('btnToast').addEventListener('click', function () {
+      trackClick();
+      document.getElementById('toastStatus').textContent = 'Toast: shown ✓';
+      document.getElementById('toastStatus').style.background = '#c6f6d5';
+      document.getElementById('toastStatus').style.color = '#276749';
+      showToast('🎉 Toast notification is working correctly!');
+    });
+
+    function showToast(msg) {
+      var toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg || 'Action completed!';
+      toast.classList.add('show');
+      setTimeout(function () {
+        toast.classList.remove('show');
+      }, 3200);
+    }
+
+  });
+</script>
+</body>
+</html>
